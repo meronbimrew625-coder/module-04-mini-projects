@@ -1,0 +1,44 @@
+@baseUrl = https://localhost:7001
+
+### List restaurants: default pagination
+GET {{baseUrl}}/api/v1/restaurants
+
+### Filter by one area
+GET {{baseUrl}}/api/v1/restaurants?area=Bole
+
+### Filter by multiple areas and maximum delivery fee
+GET {{baseUrl}}/api/v1/restaurants?areas=Bole&areas=Piassa&maxFeeEtb=30&page=1&limit=5
+
+### Restaurant by valid integer id
+GET {{baseUrl}}/api/v1/restaurants/1
+
+### Route-constraint check: non-integer id must not match {id:int}
+GET {{baseUrl}}/api/v1/restaurants/not-an-integer
+
+### Create an order (expect 201 Created and a Location header)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Aster",
+  "items": ["Shiro", "Injera"],
+  "totalEtb": 280.00
+}
+
+### List orders (same paged envelope as restaurants)
+GET {{baseUrl}}/api/v1/orders?page=1&limit=10
+
+### Get order by id
+GET {{baseUrl}}/api/v1/orders/1
+
+### Change order status
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### Route-constraint check: non-integer order id must not match {id:int}
+GET {{baseUrl}}/api/v1/orders/abc
