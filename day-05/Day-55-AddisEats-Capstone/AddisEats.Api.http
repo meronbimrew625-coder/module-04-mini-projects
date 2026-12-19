@@ -1,0 +1,33 @@
+@AddisEats_Api_HostAddress = http://localhost:5080
+
+### 1. Get first page (default limit is 5)
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants
+Accept: application/json
+
+### 2. Get second page (must differ from page 1)
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants?page=2&limit=5
+Accept: application/json
+
+### 3. Filter by area
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants?area=Bole&page=1&limit=5
+Accept: application/json
+
+### 4. Get an existing restaurant
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants/1
+Accept: application/json
+
+### 5. Get a missing restaurant (expect 404)
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants/999
+Accept: application/json
+
+### 6. Get a restaurant menu
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants/1/menu
+Accept: application/json
+
+### Additional: invalid pagination (expect 400)
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants?page=0&limit=5
+Accept: application/json
+
+### Additional: missing menu restaurant (expect 404)
+GET {{AddisEats_Api_HostAddress}}/api/v1/restaurants/999/menu
+Accept: application/json
