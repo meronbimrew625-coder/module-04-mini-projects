@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5080
+
+### Valid restaurant creation
+POST {{baseUrl}}/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": "Tasty Addis", "area": "Bole", "deliveryFeeEtb": 25.50 }
+
+### Validation rejection: multiple invalid fields at once
+POST {{baseUrl}}/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": " ", "area": "", "deliveryFeeEtb": -2 }
+
+### Business rule rejection: duplicate restaurant name (409)
+POST {{baseUrl}}/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": "Habesha Kitchen", "area": "Bole", "deliveryFeeEtb": 20 }
+
+### Invalid pagination
+GET {{baseUrl}}/api/v1/restaurants?page=0&limit=101
+
+### Invalid Ethiopian mobile
+POST {{baseUrl}}/api/v1/customers
+Content-Type: application/json
+
+{ "name": "Abebe", "mobileNumber": "12345" }
+
+### Valid Ethiopian mobile
+POST {{baseUrl}}/api/v1/customers
+Content-Type: application/json
+
+{ "name": "Abebe", "mobileNumber": "0912345678" }
+
+### Order with caller-supplied total: deliberately unsupported
+### There is no totalEtb field in CreateOrderRequest; server calculates it from product catalogue.
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{ "restaurantId": 1, "customerMobileNumber": "0912345678", "lines": [{ "productId": 1, "quantity": 1 }], "totalEtb": 1 }
+
+### Invalid order: restaurant and product do not exist
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{ "restaurantId": 999, "customerMobileNumber": "0912345678", "lines": [{ "productId": 999, "quantity": 1 }] }
+
+### Invalid line quantity (field-level)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{ "restaurantId": 1, "customerMobileNumber": "0912345678", "lines": [{ "productId": 1, "quantity": 0 }] }
+
+### Collection page and capped limit
+GET {{baseUrl}}/api/v1/orders?page=1&limit=1000
+
+### Missing order
+GET {{baseUrl}}/api/v1/orders/999
+
+### Invalid order status (enum validation)
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "flying" }
+
+### Final-state transition conflict can be reproduced by marking delivered, then trying another status.
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "delivered" }
+
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "cancelled" }
