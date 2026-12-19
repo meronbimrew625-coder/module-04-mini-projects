@@ -1,0 +1,46 @@
+@baseUrl = https://localhost:7001
+
+### Restaurant collection (200; paginated and capped)
+GET {{baseUrl}}/api/v1/restaurants?page=1&limit=10&area=Bole
+
+### Multi-value area filter
+GET {{baseUrl}}/api/v1/restaurants?areas=Bole&areas=Piassa&maxFeeEtb=50
+
+### Restaurant by positive integer id
+GET {{baseUrl}}/api/v1/restaurants/1
+
+### Route constraint check: non-integer id does not match the resource route
+GET {{baseUrl}}/api/v1/restaurants/not-an-int
+
+### Order collection (200; paginated and capped)
+GET {{baseUrl}}/api/v1/orders?page=1&limit=10
+
+### Order by id
+GET {{baseUrl}}/api/v1/orders/1
+
+### Create order (201 and Location header)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "items": ["Doro Wat", "Injera"],
+  "totalEtb": 420
+}
+
+### Change order status (PATCH is used for a partial update)
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "preparing"
+}
+
+### Delete order (204 with no response body)
+DELETE {{baseUrl}}/api/v1/orders/2
+
+### Invalid limit (400 ProblemDetails)
+GET {{baseUrl}}/api/v1/orders?page=1&limit=1000
+
+### Missing resource (404 ProblemDetails)
+GET {{baseUrl}}/api/v1/orders/9999
