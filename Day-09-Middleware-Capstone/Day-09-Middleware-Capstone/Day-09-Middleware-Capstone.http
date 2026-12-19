@@ -1,0 +1,21 @@
+@host = https://localhost:7001
+
+### Public route — expect 200 and X-Correlation-ID response header
+GET {{host}}/api/health
+
+### Supply your own correlation ID — response should echo it
+GET {{host}}/api/health
+X-Correlation-ID: 11111111-1111-1111-1111-111111111111
+
+### Secure route without key — expect 401; controller must NOT run
+GET {{host}}/api/secure/secure/report
+
+### Secure route with valid key — expect 200 and controller log
+GET {{host}}/api/secure/secure/report
+X-API-Key: day09-demo-key
+
+### Exception — expect 500 ProblemDetails containing correlationId
+GET {{host}}/api/fail
+
+### Timing threshold — expect Warning log at 500ms threshold
+GET {{host}}/api/slow
