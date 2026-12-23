@@ -1,0 +1,72 @@
+@baseUrl = https://localhost:7001
+
+### Login endpoint (stub; also rate limited)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "demo-user", "password": "not-a-real-password-123" }
+
+### Protected endpoint without token -> 401
+GET {{baseUrl}}/api/orders
+
+### Protected endpoint with token (replace placeholder with a valid token from your real identity provider)
+GET {{baseUrl}}/api/orders
+Authorization: Bearer REPLACE_WITH_VALID_ACCESS_TOKEN
+
+### Valid-shaped order request; identity is taken from token, not body
+POST {{baseUrl}}/api/orders
+Authorization: Bearer REPLACE_WITH_VALID_ACCESS_TOKEN
+Content-Type: application/json
+
+{ "productCode": "MESOB-001", "quantity": 2 }
+
+### Hostile: attempt to set identity, role, payment state and total (unknown fields ignored; never bind them)
+POST {{baseUrl}}/api/orders
+Authorization: Bearer REPLACE_WITH_VALID_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "productCode": "MESOB-001",
+  "quantity": 1,
+  "customerId": "victim-123",
+  "role": "Admin",
+  "isPaid": true,
+  "total": 0.01,
+  "unitPrice": 0.01
+}
+
+### Hostile: excessive quantity -> 400
+POST {{baseUrl}}/api/orders
+Authorization: Bearer REPLACE_WITH_VALID_ACCESS_TOKEN
+Content-Type: application/json
+
+{ "productCode": "MESOB-001", "quantity": 999999 }
+
+### Hostile: excessive page size -> 400
+GET {{baseUrl}}/api/orders?page=1&pageSize=100000
+Authorization: Bearer REPLACE_WITH_VALID_ACCESS_TOKEN
+
+### Hostile: oversized body (>64 KB) -> 413
+POST {{baseUrl}}/api/orders
+Authorization: Bearer REPLACE_WITH_VALID_ACCESS_TOKEN
+Content-Type: application/json
+
+{ "productCode": "MESOB-001", "quantity": 1, "padding": "REPLACE_THIS_WITH_MORE_THAN_65536_CHARACTERS" }
+
+### Hostile: unapproved Origin should not receive CORS allow-origin
+OPTIONS {{baseUrl}}/api/orders
+Origin: https://attacker.invalid
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: authorization,content-type
+
+### Rate-limit test
+# Send more than 5 login requests within one minute from the same IP.
+# Expected after limit: 429 Too Many Requests with Retry-After.
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "guessing-user", "password": "incorrect-password-123" }
+
+### Ordering rate-limit test
+# Send more than 10 POST /api/orders requests within one minute.
+# Expected after limit: 429 Too Many Requests with Retry-After.
