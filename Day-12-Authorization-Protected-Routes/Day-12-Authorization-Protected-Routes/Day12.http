@@ -1,0 +1,79 @@
+@baseUrl = https://localhost:7001
+@customerAToken = paste-token-for-CustomerA
+@customerBToken = paste-token-for-CustomerB
+@ownerToken = paste-token-for-RestaurantOwner
+@courierToken = paste-token-for-Courier
+@adminToken = paste-token-for-Admin
+@orderA = 10000000-0000-0000-0000-000000000001
+@orderB = 10000000-0000-0000-0000-000000000002
+
+### Get demo token: CustomerA
+POST {{baseUrl}}/api/auth/demo-login
+Content-Type: application/json
+
+{ "account": "CustomerA" }
+
+### Get demo token: CustomerB
+POST {{baseUrl}}/api/auth/demo-login
+Content-Type: application/json
+
+{ "account": "CustomerB" }
+
+### CustomerA reads own order (200)
+GET {{baseUrl}}/api/orders/{{orderA}}
+Authorization: Bearer {{customerAToken}}
+
+### CustomerA cross-account attempt to read CustomerB order (403)
+GET {{baseUrl}}/api/orders/{{orderB}}
+Authorization: Bearer {{customerAToken}}
+
+### CustomerA cross-account attempt to cancel CustomerB order (403)
+PATCH {{baseUrl}}/api/orders/{{orderB}}/cancel
+Authorization: Bearer {{customerAToken}}
+Content-Type: application/json
+
+{ "reason": "Cross-account authorization test" }
+
+### CustomerA cannot update order status (403)
+PATCH {{baseUrl}}/api/orders/{{orderA}}/status
+Authorization: Bearer {{customerAToken}}
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### Owner can read own restaurant order (200)
+GET {{baseUrl}}/api/orders/{{orderA}}
+Authorization: Bearer {{ownerToken}}
+
+### Owner cannot read another restaurant order (403)
+GET {{baseUrl}}/api/orders/{{orderB}}
+Authorization: Bearer {{ownerToken}}
+
+### Owner updates own restaurant order (204)
+PATCH {{baseUrl}}/api/orders/{{orderA}}/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### Courier reads assigned order (200)
+GET {{baseUrl}}/api/orders/{{orderA}}
+Authorization: Bearer {{courierToken}}
+
+### Courier cannot update unassigned order (403)
+PATCH {{baseUrl}}/api/orders/{{orderB}}/status
+Authorization: Bearer {{courierToken}}
+Content-Type: application/json
+
+{ "status": "PickedUp" }
+
+### Admin reads order (200)
+GET {{baseUrl}}/api/orders/{{orderB}}
+Authorization: Bearer {{adminToken}}
+
+### No token: protected route returns 401
+GET {{baseUrl}}/api/orders/{{orderA}}
+
+### Restaurant management policy (owner/admin token required)
+GET {{baseUrl}}/api/restaurant/management
+Authorization: Bearer {{ownerToken}}
