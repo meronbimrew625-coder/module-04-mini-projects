@@ -1,0 +1,33 @@
+@baseUrl = https://localhost:7001
+
+### List orders
+GET {{baseUrl}}/api/orders
+X-Correlation-ID: day10-list-001
+
+### Create order
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+X-Correlation-ID: day10-create-001
+
+{
+  "customerName": "Abebe Kebede",
+  "restaurantName": "Yod Abyssinia",
+  "deliveryArea": "Bole, Addis Ababa",
+  "subtotalEtb": 850.00
+}
+
+### Validation error
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+X-Correlation-ID: day10-invalid-001
+
+{
+  "customerName": "",
+  "restaurantName": "Yod Abyssinia",
+  "deliveryArea": "Bole, Addis Ababa",
+  "subtotalEtb": 0
+}
+
+### Not found
+GET {{baseUrl}}/api/orders/00000000-0000-0000-0000-000000000001
+X-Correlation-ID: day10-notfound-001

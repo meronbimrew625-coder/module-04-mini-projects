@@ -1,0 +1,225 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Day 10 Addis Eats API",
+    "version": "v1",
+    "description": "Structured logging and API documentation sample."
+  },
+  "servers": [
+    {
+      "url": "https://localhost:7001"
+    }
+  ],
+  "paths": {
+    "/api/orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Returns all orders, newest first.",
+        "responses": {
+          "200": {
+            "description": "Order collection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Creates a new delivery order.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              },
+              "example": {
+                "customerName": "Abebe Kebede",
+                "restaurantName": "Yod Abyssinia",
+                "deliveryArea": "Bole, Addis Ababa",
+                "subtotalEtb": 850.0
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Returns one order by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateOrderRequest": {
+        "type": "object",
+        "required": [
+          "customerName",
+          "restaurantName",
+          "deliveryArea",
+          "subtotalEtb"
+        ],
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "example": "Abebe Kebede"
+          },
+          "restaurantName": {
+            "type": "string",
+            "example": "Yod Abyssinia"
+          },
+          "deliveryArea": {
+            "type": "string",
+            "example": "Bole, Addis Ababa"
+          },
+          "subtotalEtb": {
+            "type": "number",
+            "format": "double",
+            "example": 850.0
+          }
+        }
+      },
+      "OrderResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Abebe Kebede"
+          },
+          "restaurantName": {
+            "type": "string",
+            "example": "Yod Abyssinia"
+          },
+          "deliveryArea": {
+            "type": "string",
+            "example": "Bole, Addis Ababa"
+          },
+          "subtotalEtb": {
+            "type": "number",
+            "example": 850.0
+          },
+          "status": {
+            "type": "string",
+            "example": "Received"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
