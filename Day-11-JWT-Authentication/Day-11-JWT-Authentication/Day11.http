@@ -1,0 +1,44 @@
+@baseUrl = https://localhost:7001
+@accessToken = paste-access-token-here
+@refreshToken = paste-refresh-token-here
+
+### Register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "abebe@example.com",
+  "password": "StrongPassword!2026"
+}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "abebe@example.com",
+  "password": "StrongPassword!2026"
+}
+
+### Authorized call (paste access token from login)
+GET {{baseUrl}}/api/profile/me
+Authorization: Bearer {{accessToken}}
+
+### Unauthorized call (remove token)
+GET {{baseUrl}}/api/profile/me
+
+### Refresh (paste refresh token from login)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Logout (use a currently active refresh token)
+POST {{baseUrl}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
