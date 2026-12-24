@@ -1,0 +1,71 @@
+@baseUrl = https://localhost:7001
+@menuUploadId = REPLACE_WITH_ID_FROM_UPLOAD_RESPONSE
+@confirmationId = REPLACE_WITH_ID_FROM_UPLOAD_RESPONSE
+@token = REPLACE_WITH_DEMO_JWT
+
+### Valid menu photograph (select a real JPEG/PNG file in your HTTP client)
+POST {{baseUrl}}/api/uploads/menu-photo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UploadBoundary
+
+--UploadBoundary
+Content-Disposition: form-data; name="file"; filename="menu.jpg"
+Content-Type: image/jpeg
+
+< ./samples/valid-menu.jpg
+--UploadBoundary--
+
+### Oversized file (must be larger than 3 MB)
+POST {{baseUrl}}/api/uploads/menu-photo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UploadBoundary
+
+--UploadBoundary
+Content-Disposition: form-data; name="file"; filename="large.jpg"
+Content-Type: image/jpeg
+
+< ./samples/oversized.jpg
+--UploadBoundary--
+
+### Disallowed extension
+POST {{baseUrl}}/api/uploads/menu-photo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UploadBoundary
+
+--UploadBoundary
+Content-Disposition: form-data; name="file"; filename="script.exe"
+Content-Type: application/octet-stream
+
+< ./samples/renamed-executable.exe
+--UploadBoundary--
+
+### Renamed executable disguised as a PNG (signature must reject)
+POST {{baseUrl}}/api/uploads/menu-photo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UploadBoundary
+
+--UploadBoundary
+Content-Disposition: form-data; name="file"; filename="renamed.png"
+Content-Type: image/png
+
+< ./samples/renamed-executable.exe
+--UploadBoundary--
+
+### Private delivery confirmation
+POST {{baseUrl}}/api/uploads/orders/order-demo/delivery-confirmation
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UploadBoundary
+
+--UploadBoundary
+Content-Disposition: form-data; name="file"; filename="proof.pdf"
+Content-Type: application/pdf
+
+< ./samples/valid-confirmation.pdf
+--UploadBoundary--
+
+### Public menu photo read
+GET {{baseUrl}}/api/uploads/{{menuUploadId}}/menu-photo
+
+### Private confirmation read (authorized user only)
+GET {{baseUrl}}/api/uploads/{{confirmationId}}/delivery-confirmation
+Authorization: Bearer {{token}}
